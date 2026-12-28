@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SevaAid — NGO Donation Management System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-5 5 5 0 0 1 9 5c-2 4.5-9 9-9 9z"/>
+          </svg>
+        </div>
+        <div>
+          <h1>SevaAid</h1>
+          <p>Community &amp; Services</p>
+        </div>
+      </div>
+
+      <nav class="nav" id="navMenu">
+        <button class="nav-btn active" data-tab="overview">Overview</button>
+        <button class="nav-btn" data-tab="campaigns">Campaigns</button>
+        <button class="nav-btn" data-tab="donors">Donors</button>
+        <button class="nav-btn" data-tab="donations">Donations</button>
+        <button class="nav-btn" data-tab="allocations">Fund Allocations</button>
+        <button class="nav-btn" data-tab="objects">Database Objects</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="db-badge">SQLite 3 • 3NF • ACID</span>
+        <small>Triggers, Views &amp; Audit Live</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">Overview Dashboard</h2>
+          <p id="pageSubtitle" class="muted">Real-time view of community fundraising, disbursements, and database activity</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-outline" id="btnNewDonor">+ Add Donor</button>
+          <button class="btn btn-primary" id="btnNewDonation">+ Record Donation</button>
+        </div>
+      </header>
+
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- OVERVIEW TAB -->
+      <section class="tab-panel active" id="tab-overview">
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h3>Impact by Category</h3>
+              <span class="chip">vw_category_impact</span>
+            </div>
+            <div id="categoryBars" class="bar-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Monthly Donation Trend</h3>
+              <span class="chip">Completed</span>
+            </div>
+            <div id="monthlyChart" class="trend-list"></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Donations</h3>
+              <span class="chip">vw_donation_details</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Receipt</th>
+                    <th>Donor</th>
+                    <th>Campaign</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentDonationsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Live Trigger Audit Trail</h3>
+              <span class="chip">audit_log</span>
+            </div>
+            <div id="auditFeed" class="audit-feed"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CAMPAIGNS TAB -->
+      <section class="tab-panel" id="tab-campaigns">
+        <div class="toolbar">
+          <div class="filters">
+            <select id="campaignCategoryFilter">
+              <option value="">All Categories</option>
+              <option>Education</option>
+              <option>Healthcare</option>
+              <option>Clean Water</option>
+              <option>Food Security</option>
+              <option>Disaster Relief</option>
+              <option>Shelter</option>
+              <option>Elderly Care</option>
+            </select>
+            <select id="campaignStatusFilter">
+              <option value="">All Statuses</option>
+              <option>Active</option>
+              <option>Completed</option>
+              <option>Planned</option>
+              <option>Paused</option>
+              <option>Closed</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="btnNewCampaign">+ New Campaign</button>
+        </div>
+        <div id="campaignsGrid" class="campaign-grid"></div>
+      </section>
+
+      <!-- DONORS TAB -->
+      <section class="tab-panel" id="tab-donors">
+        <div class="toolbar">
+          <div class="filters">
+            <input type="search" id="donorSearch" placeholder="Search name, city, or email..." />
+            <select id="donorTypeFilter">
+              <option value="">All Donor Types</option>
+              <option>Individual</option>
+              <option>Corporate</option>
+              <option>Foundation</option>
+              <option>Community Group</option>
+            </select>
+          </div>
+          <span class="chip">vw_donor_summary + UDFs</span>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Type</th>
+                  <th>City / State</th>
+                  <th>Masked Email</th>
+                  <th>Donations</th>
+                  <th>Total Donated</th>
+                  <th>Tier</th>
+                </tr>
+              </thead>
+              <tbody id="donorsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- DONATIONS TAB -->
+      <section class="tab-panel" id="tab-donations">
+        <div class="toolbar">
+          <div class="filters">
+            <select id="donationStatusFilter">
+              <option value="">All Statuses</option>
+              <option>Completed</option>
+              <option>Pending</option>
+              <option>Refunded</option>
+            </select>
+          </div>
+          <span class="chip">Triggers auto-update totals, receipts &amp; audit_log</span>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Ref</th>
+                  <th>Donor</th>
+                  <th>Campaign</th>
+                  <th>Method</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="donationsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ALLOCATIONS TAB -->
+      <section class="tab-panel" id="tab-allocations">
+        <div class="toolbar">
+          <span class="muted">Enforced by trigger <code>trg_allocations_before_insert_check</code> — cannot disburse more than available funds.</span>
+          <button class="btn btn-primary" id="btnNewAllocation">+ Allocate Funds</button>
+        </div>
+
+        <div class="card mb-lg">
+          <div class="card-header">
+            <h3>Campaign Available Balances</h3>
+            <span class="chip">vw_fund_allocation_status</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Campaign</th>
+                  <th>Raised</th>
+                  <th>Allocated</th>
+                  <th>Available</th>
+                  <th>Beneficiaries</th>
+                  <th>People Impacted</th>
+                </tr>
+              </thead>
+              <tbody id="balancesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Disbursement Ledger</h3>
+            <span class="chip">fund_allocations</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Campaign</th>
+                  <th>Beneficiary</th>
+                  <th>Purpose</th>
+                  <th>Amount</th>
+                  <th>Coordinator</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="allocationsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- DATABASE OBJECTS TAB -->
+      <section class="tab-panel" id="tab-objects">
+        <div class="kpi-grid" id="objectsKpi"></div>
+        <div id="objectsCatalog" class="objects-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="modalTitle">Dialog</h3>
+        <button class="icon-btn" id="modalClose" aria-label="Close">&times;</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
